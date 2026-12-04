@@ -2,7 +2,7 @@
    In production this comes from your MLS feed / CMS through js/api.js;
    the shapes below are what the rest of the app expects. */
 (function () {
-  const U = (id, w = 1400) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
+  const U = (id, w = 1400) => /^(https?:)?\//.test(id) ? id : `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 
   const IMG = {
     coastal: '1600585154340-be6161a56a0c', loft: '1502005229762-cf1b2da7c5d6', alder: '1512917774080-9991f1c4c750',

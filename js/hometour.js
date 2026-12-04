@@ -71,6 +71,7 @@
     requestAnimationFrame(() => root.classList.add('in'));
     $('.ht-x').focus({ preventScroll: true });
     if (location.hash !== '#tour/' + id) history.replaceState(null, '', '#tour/' + id);
+    if (window.MeridianAPI) MeridianAPI.track('tour', id);
   }
   function close() {
     if (root.hidden) return;

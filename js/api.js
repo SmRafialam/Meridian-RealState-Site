@@ -60,7 +60,7 @@ window.MERIDIAN_CONFIG = Object.assign({
     session() { return store.get('session', null); },
     async signUp({ name, email, password }) {
       email = email.trim().toLowerCase();
-      if (C.apiBase) { const s = await http('POST', '/auth/signup', { name, email, password }); store.set('session', s); return s; }
+      if (C.apiBase) { const s = await http('POST', '/auth/signup', { name, email, password }); store.set('session', s); await api.syncSaved(); return s; }
       const users = store.get('users', {});
       if (users[email]) throw new Error('An account with this email already exists. Sign in instead.');
       users[email] = { name, email, hash: await sha256(email + ':' + password), created: Date.now() };
@@ -71,14 +71,14 @@ window.MERIDIAN_CONFIG = Object.assign({
     },
     async signIn({ email, password }) {
       email = email.trim().toLowerCase();
-      if (C.apiBase) { const s = await http('POST', '/auth/signin', { email, password }); store.set('session', s); return s; }
+      if (C.apiBase) { const s = await http('POST', '/auth/signin', { email, password }); store.set('session', s); await api.syncSaved(); return s; }
       const u = store.get('users', {})[email];
       if (!u || u.hash !== await sha256(email + ':' + password)) throw new Error('That email and password don’t match an account.');
       const s = { name: u.name, email, token: 'local' }; store.set('session', s);
       await api.mergeSaved();
       return s;
     },
-    signOut() { store.del('session'); },
+    signOut() { if (C.apiBase && api.session()) http('POST', '/auth/signout').catch(() => { }); store.del('session'); },
 
     /* ---------- saved homes (per account, or anonymous) ---------- */
     savedKey() { const u = api.session(); return 'saved:' + (u ? u.email : 'guest'); },
@@ -87,6 +87,18 @@ window.MERIDIAN_CONFIG = Object.assign({
       store.set(api.savedKey(), ids);
       if (C.apiBase && api.session()) http('PUT', '/me/saved', { ids }).catch(() => { });
       return ids;
+    },
+    async syncSaved() { // server account: union of the account's saved homes and any saved while signed out
+      try {
+        const { ids } = await http('GET', '/me/saved');
+        const all = new Set(ids); store.get('saved:guest', []).forEach(id => all.add(id)); store.del('saved:guest');
+        store.set(api.savedKey(), [...all]);
+        if (all.size !== ids.length) await http('PUT', '/me/saved', { ids: [...all] });
+      } catch (e) { if (/sign in/i.test(e.message)) store.del('session'); }
+    },
+    track(kind, listing) { // anonymous view / tour counts for the dashboard (server only)
+      if (!C.apiBase || !C.events) return;
+      try { fetch(C.apiBase + '/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, listing }), keepalive: true }); } catch { }
     },
     async mergeSaved() { // keep homes saved before signing in
       const guest = store.get('saved:guest', []);

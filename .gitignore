@@ -5,3 +5,8 @@ desktop.ini
 *.log
 .vscode/
 .idea/
+
+# Backend: database, uploads, secrets
+server/data/
+node_modules/
+.env

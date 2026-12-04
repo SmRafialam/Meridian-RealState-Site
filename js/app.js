@@ -254,6 +254,7 @@
     $$('.res').forEach(r => r.classList.toggle('sel', r.dataset.id === id));
     $$('.mpin').forEach(p => p.classList.toggle('sel', p.dataset.id === id));
     if (push) history.replaceState(null, '', '#listing/' + id);
+    if (push || !openListing.seen) API.track('view', id); openListing.seen = true;
     if (scroll) $('#listing').scrollIntoView({ behavior: 'smooth' });
     closeModal(); closeDrawer(); if (map) map.closePopup();
   }
@@ -694,6 +695,7 @@
     renderDestinations(); renderFeatured(); renderAdvisors(); renderJournal();
     buildFilters(); bindSearch(); initMap(); syncControls(); renderResults();
     renderDetail(byId(S.selected)); refreshSaved(); refreshAccount();
+    if (API.session() && window.MERIDIAN_CONFIG.apiBase) API.syncSaved().then(refreshSaved);
     route();
   }
   window.MeridianApp = { openSearch, openListing, openForm, byId, listings: () => LISTINGS, toast };
