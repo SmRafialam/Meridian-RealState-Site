@@ -136,7 +136,7 @@
   backBtn.addEventListener('click', () => { if (busy) return; const n = cur >= 3 ? 2 : cur - 1; go(n); scrollToStep(n); });
   addEventListener('keydown', e => {
     if (e.key !== 'Escape' || cur === 0) return;
-    if (!document.getElementById('modal').hidden || !document.getElementById('lightbox').hidden || !document.getElementById('drawer').hidden) return;
+    if ((window.HomeTour && HomeTour.isOpen()) || !document.getElementById('modal').hidden || !document.getElementById('lightbox').hidden || !document.getElementById('drawer').hidden) return;
     const r = tour.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) backBtn.click();
   });
 

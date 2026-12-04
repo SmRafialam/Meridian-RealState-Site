@@ -137,6 +137,151 @@
       rooms: [['Annex', 'Guest studio'], ['Jetties', 'Two, deep water']], hood: 'Reine, Lofoten: Bodø ferry 3.5 h, Leknes airport 50 min.', history: [['2026-12-03', 'Released', '$2,890,000']] }),
   ];
 
+  /* ---------- more inventory: every type, status, price band and feature ---------- */
+  // Photo pools (Unsplash, free licence), grouped by what they show.
+  const P = {
+    house: ['1505843513577-22bb7d21e455', '1613490493576-7fde63acd811', '1670589953882-b94c9cb380f5', '1679364297777-1db77b6199be', '1678575326996-a1bf09b86158', '1758448756362-e323282ccbcc', '1721815693498-cc28507c0ba2', '1757524492552-d47a66a2b63e', IMG.coastal, IMG.modern],
+    condo: ['1775733924031-521cd86c69cc', '1668362005281-dbcf896e8eb3', '1602082550187-3f954840a0f7', '1718491551394-ce3e61bf3167', '1669003985561-a7064b3a0e0d', '1741754014966-7396bcd443c5'],
+    town: ['1625283518755-6047df2fb180', '1430285561322-7808604715df', '1605297507265-a46432d9c44d', '1698362695891-8628b6ff6802', '1576375801517-45814f908aa4', '1672626881472-b96d3eb5445e', IMG.fig],
+    cabin: ['1510798831971-661eb04b3739', '1570793005386-840846445fed', '1475087542963-13ab5e611954', '1583878594798-c31409c8ab4a', '1551648746-d158bcd704e7', '1609349093648-51d2ceb5a72a'],
+    land: ['1548941489-3e64750ebbaa', '1627857492021-1ace35b4c6b4', '1623614640629-2aaa06e81af6', '1574105760522-d4c21db56628', '1572183983995-2168c3c35c63', '1564998911246-d95caeca343c'],
+    penthouse: ['1565623833408-d77e39b88af6', '1568115286680-d203e08a8be6', '1542928658-22251e208ac1', '1560448204-e02f11c3d0e2', '1699225741963-5e8e15e40719', '1609766857326-18a204c2cf31'],
+    living: ['1583847268964-b28dc8f51f92', '1564078516393-cf04bd966897', '1598928506311-c55ded91a20c', '1618221195710-dd6b41faaea6', '1600210491892-03d54c0aaf87', IMG.greatroom, IMG.lounge],
+    kitchen: ['1600489000022-c2086d79f9d4', '1556911220-bff31c812dba', '1617228069096-4638a7ffc906', '1484154218962-a197022b5858', '1622372738946-62e02505feb3', '1565538810643-b5bdb714032a', IMG.kitchen],
+    dining: ['1616486886892-ff366aa67ba4', '1604578762246-41134e37f9cc', '1617806118233-18e1de247200', '1617098709804-705581f844eb', '1505409628601-edc9af17fda6'],
+    bed: ['1616594039964-ae9021a400a0', '1560185893-a55cbc8c57e8', '1578683010236-d716f9a3f461', '1505693416388-ac5ce068fe85', '1562438668-bcf0ca6578f0', '1566665797739-1674de7a421a'],
+    bath: ['1584622650111-993a426fbf0a', '1631889993959-41b4e9c6e3c5', '1661107259637-4e1c55462428', '1507652313519-d4e9174996dd', '1576698483491-8c43f0862543'],
+    pool: ['1613977257365-aaae5a9817ff', '1596178067639-5c6e68aea6dc', '1692736933760-8a8a9b8c1b6f', '1720161263981-84281892ee4b', '1582610116397-edb318620f90'],
+    office: ['1535957998253-26ae1ef29506', '1600494603989-9650cf6ddd3d', '1591382696684-38c427c7547a'],
+    cellar: ['1562601579-599dec564e06', '1585553616435-2dc0a54e271d', '1578911373434-0cb395d2cbfb'],
+    view: ['1672082546749-f8b3e92f21d7', '1563261515-5bfbfe4b0173', '1597061447004-d78ef784415b', '1511963039483-c8c419fa95db'],
+  };
+  const NOTES = {
+    Arrival: ['Gated approach, motor court', 'Tree-lined drive, stone steps', 'Street frontage, private entry'],
+    'Living room': ['Double-height, wood-burning fireplace', 'Glass on two sides, oak floors', 'Built-in library wall'],
+    Kitchen: ['Marble island, professional range', 'Walk-in pantry, two dishwashers', 'Opens to the terrace'],
+    Dining: ['Seats twelve, garden views', 'Vaulted ceiling, chandelier', 'Pocket doors to the kitchen'],
+    'Primary suite': ['Dressing room, private terrace', 'Corner light, gas fireplace', 'Separate sitting room'],
+    'Primary bath': ['Soaking tub, steam shower', 'Heated stone floors, double vanity', 'Window over the tub'],
+    'Pool terrace': ['Heated pool, outdoor kitchen', 'Infinity edge, cabana', 'Lap pool, sun deck'],
+    Study: ['Quiet corner, built-in desk', 'Wired for work, garden view'],
+    'Wine cellar': ['Climate-controlled, 1,200 bottles', 'Tasting table, vaulted brick'],
+    'Terrace view': ['Wraparound terrace, open views', 'Sunset side, outdoor dining'],
+    'The building': ['Doorman, residents’ pool and gym', 'Full-service tower, valet'],
+    'Great room': ['Open plan, glass to the view'],
+    'The site': ['Level building envelope, views', 'Survey and soils report on file'],
+    Approach: ['Private road frontage', 'Gated entry, utilities at the road'],
+    Frontage: ['Water frontage, deeded access', 'Long views to the horizon'],
+    Meadow: ['Open pasture, mature trees', 'Room for a barn and pool'],
+    'At dusk': ['Best light of the day', 'West-facing, sunset line'],
+  };
+  const pick = (arr, i) => arr[((i % arr.length) + arr.length) % arr.length];
+  const day = n => new Date(Date.UTC(2026, 11, 4) - n * 864e5).toISOString().slice(0, 10);
+  const money = (n, rent) => '$' + n.toLocaleString('en-US') + (rent ? ' / mo' : '');
+  const PLAN = {
+    House: (i, am, beds) => [['house', 'Arrival'], ['living', 'Living room'], ['kitchen', 'Kitchen'], ['dining', 'Dining'], ['bed', 'Primary suite'], ['bath', 'Primary bath'], am.includes('Pool') && ['pool', 'Pool terrace'], beds >= 4 && ['office', 'Study']],
+    Estate: (i, am) => [['house', 'Arrival'], ['living', 'Living room'], ['dining', 'Dining'], ['kitchen', 'Kitchen'], ['cellar', 'Wine cellar'], ['bed', 'Primary suite'], ['bath', 'Primary bath'], am.includes('Pool') && ['pool', 'Pool terrace']],
+    Condominium: () => [['condo', 'The building'], ['penthouse', 'Living room'], ['kitchen', 'Kitchen'], ['bed', 'Primary suite'], ['bath', 'Primary bath'], ['view', 'Terrace view']],
+    Townhouse: (i, am, beds) => [['town', 'Arrival'], ['living', 'Living room'], ['kitchen', 'Kitchen'], ['dining', 'Dining'], ['bed', 'Primary suite'], ['bath', 'Primary bath'], beds >= 4 && ['office', 'Study']],
+    Land: () => [['land', 'Approach'], ['land', 'The site'], ['land', 'Frontage'], ['land', 'Meadow'], ['land', 'At dusk']],
+  };
+  const DESC = {
+    House: (r) => `A ${r.beds}-bedroom house in ${r.city}${r.am.includes('Waterfront') ? ', set right on the water' : ''}, built in ${r.built} and finished in natural stone, plaster and oak. Light from three sides, a kitchen that opens to the garden${r.am.includes('Pool') ? ' and the pool' : ''}, and a primary suite set apart from the rest of the house.`,
+    Estate: (r) => `An estate of ${r.acres} acres in ${r.city}, with a ${r.beds}-bedroom main house${r.am.includes('Guesthouse') ? ', a separate guest house' : ''}${r.am.includes('Vineyard') ? ', a working vineyard' : ''}${r.am.includes('Tennis') ? ' and a tennis court' : ''}. Formal rooms for entertaining, private wings for family, and grounds that need no apology.`,
+    Condominium: (r) => `A ${r.beds}-bedroom residence ${r.sqft > 3500 ? 'occupying most of its floor ' : ''}in ${r.city}, with ceilings over ten feet, floor-to-ceiling glass and a building that handles everything else: ${r.am.includes('Pool') ? 'pool, ' : ''}gym, concierge and parking.`,
+    Townhouse: (r) => `A ${r.built < 1950 ? 'restored ' + r.built : 'new'} townhouse in ${r.city} on ${r.sqft.toLocaleString('en-US')} sq ft over several floors, with a garden at the back${r.am.includes('Elevator') ? ', an elevator to every level' : ''} and the kind of street you can walk at night.`,
+    Land: (r) => `${r.acres} acres in ${r.city}${r.am.includes('Waterfront') ? ' with water frontage' : ''}${r.am.includes('Vineyard') ? ', currently under vine' : ''}. Surveyed, with road access and utilities nearby — bring an architect.`,
+  };
+  const HOOD = (r) => `${r.city}, ${r.region}: restaurants, schools and the ${r.am.includes('Waterfront') ? 'waterfront' : 'town centre'} within a short drive; the nearest airport is under an hour away.`;
+  // [id, address, city, region, zip, country, status, type, price, beds, baths, sqft, acres, built, advisor, lat, lng, amenities, tags, badge, listedDays, open]
+  const ROWS = [
+    ['dune-road-112', '112 Dune Road', 'Southampton', 'New York', '11968', 'US', 'sale', 'House', 7950000, 5, 5.5, 5200, 1.2, 2014, 'camille', 40.859, -72.43, 'Waterfront|Pool', '', 'Bayfront', 7],
+    ['blue-jay-9', '9 Blue Jay Way', 'Los Angeles', 'California', '90069', 'US', 'sale', 'House', 6250000, 4, 5, 4600, 0.4, 2018, 'marcus', 34.103, -118.388, 'Pool', '', 'City view', 5, 'Open Sun 1–4pm'],
+    ['pine-island-21', '21 Pine Island Road', 'Miami Beach', 'Florida', '33139', 'US', 'sale', 'House', 13900000, 6, 7, 7800, 0.6, 2021, 'priya', 25.79, -80.15, 'Waterfront|Pool|Elevator', '', 'Bay dock', 10],
+    ['cottage-row-5', '5 Cottage Row', 'Mill Valley', 'California', '94941', 'US', 'sale', 'House', 1690000, 2, 2, 1450, 0.2, 1938, 'renata', 37.901, -122.539, '', '', 'Cottage', 15],
+    ['lakeview-2210', '2210 Lakeview Avenue', 'Lake Forest', 'Illinois', '60045', 'US', 'sale', 'House', 4200000, 5, 4.5, 5600, 2, 1926, 'ilya', 42.24, -87.833, 'Waterfront|Tennis', '', 'Lake Michigan', 22],
+    ['paradise-drive-40', '40 Paradise Drive', 'Tiburon', 'California', '94920', 'US', 'rent', 'House', 18500, 4, 3, 3600, 0.5, 2002, 'renata', 37.879, -122.46, 'Waterfront|Pool', '', 'Furnished', 6],
+    ['snowmass-creek', 'Snowmass Creek Ranch House', 'Snowmass', 'Colorado', '81654', 'US', 'sold', 'House', 5600000, 4, 4, 4300, 35, 2011, 'dov', 39.277, -106.96, 'Guesthouse', '', 'Sold', 45],
+    ['cove-way-6', '6 Cove Way', 'Sentosa Cove', 'Singapore', '098', 'SG', 'rent', 'House', 42000, 5, 5, 6400, null, 2012, 'priya', 1.244, 103.842, 'Waterfront|Pool', 'international', 'Berth', 9],
+    ['legare-38', '38 Legare Street', 'Charleston', 'South Carolina', '29401', 'US', 'offmarket', 'House', 5900000, 5, 5, 5100, 0.5, 1790, 'priya', 32.772, -79.933, 'Guesthouse', '', 'Off-market', 3],
+    ['lidingo-glass-house', 'Lidingö Glass House', 'Stockholm', 'Sweden', '181 62', 'SE', 'sale', 'House', 3650000, 4, 3, 2900, 0.5, 2019, 'ilya', 59.36, 18.15, 'Waterfront', 'international', 'Architect', 12],
+    ['bridge-row-1', 'Bridge Row, House 1', 'Reine', 'Lofoten, Norway', '8390', 'NO', 'sale', 'House', 1750000, 3, 2, 1650, 0.3, 2027, 'ilya', 67.934, -13.095, 'Waterfront', 'newdev|international', 'New development', 1],
+    ['bridge-row-3', 'Bridge Row, House 3', 'Reine', 'Lofoten, Norway', '8390', 'NO', 'sale', 'House', 2190000, 4, 3, 2150, 0.5, 2027, 'ilya', 67.935, -13.098, 'Waterfront|Guesthouse', 'newdev|international', 'New development', 1],
+    ['malibu-colony-28', '28 Malibu Colony Road', 'Malibu', 'California', '90265', 'US', 'sale', 'House', 22500000, 5, 6, 5900, 0.5, 2016, 'marcus', 34.032, -118.69, 'Waterfront|Pool', '', 'Beachfront', 19],
+    ['hope-ranch-estate', 'Las Palmas Estate, Hope Ranch', 'Santa Barbara', 'California', '93110', 'US', 'sale', 'Estate', 14750000, 7, 9, 10500, 4.2, 2004, 'marcus', 34.43, -119.765, 'Pool|Tennis|Guesthouse', '', 'Ocean view', 16],
+    ['chateau-sainte-croix', 'Château Sainte-Croix', 'Grasse', 'Côte d’Azur, France', '06130', 'FR', 'sale', 'Estate', 9800000, 9, 9, 11800, 22, 1780, 'marcus', 43.658, 6.923, 'Pool|Vineyard|Guesthouse', 'international', 'Vineyard', 33],
+    ['meadow-lane-estate', 'Meadow Lane Estate', 'Southampton', 'New York', '11968', 'US', 'rent', 'Estate', 150000, 9, 11, 14000, 5, 2012, 'camille', 40.867, -72.39, 'Waterfront|Pool|Tennis|Guesthouse', '', 'Summer season', 2],
+    ['emirates-hills-mansion', 'Emirates Hills Mansion', 'Dubai', 'Dubai, UAE', '', 'AE', 'sale', 'Estate', 32000000, 8, 10, 19000, 1.1, 2019, 'priya', 25.07, 55.17, 'Pool|Elevator|Tennis', 'international', 'Golf view', 21],
+    ['villa-tremezzina', 'Villa Tremezzina', 'Tremezzo', 'Lake Como, Italy', '22016', 'IT', 'offmarket', 'Estate', 27000000, 10, 11, 15000, 5.5, 1870, 'renata', 45.987, 9.228, 'Waterfront|Pool|Guesthouse|Elevator', 'international', 'Private', 8],
+    ['moon-mountain-estate', 'Moon Mountain Vineyard Estate', 'Glen Ellen', 'California', '95442', 'US', 'sale', 'Estate', 11500000, 6, 7, 8200, 48, 2008, 'renata', 38.36, -122.52, 'Pool|Vineyard|Guesthouse', '', 'Vineyard', 27],
+    ['starwood-compound', 'Starwood Compound', 'Aspen', 'Colorado', '81611', 'US', 'sold', 'Estate', 38000000, 8, 10, 14500, 10, 2015, 'dov', 39.215, -106.88, 'Pool|Elevator|Guesthouse|Tennis', '', 'Sold', 70],
+    ['fish-creek-ranch', 'Fish Creek Ranch', 'Wilson', 'Wyoming', '83014', 'US', 'sale', 'Estate', 19500000, 6, 8, 9800, 62, 2010, 'dov', 43.5, -110.875, 'Guesthouse|Waterfront', '', 'Ranch', 14],
+    ['w57-71', '157 West 57th Street, 71', 'New York', 'New York', '10019', 'US', 'sale', 'Condominium', 16500000, 4, 5.5, 4800, null, 2014, 'camille', 40.7655, -73.979, 'Elevator|Pool', '', 'Park view', 8, 'Open Thu 5–7pm'],
+    ['laight-loft-4', '52 Laight Street, Loft 4', 'New York', 'New York', '10013', 'US', 'sale', 'Condominium', 4450000, 3, 2.5, 2600, null, 1910, 'camille', 40.723, -74.009, 'Elevator', '', 'Loft', 11],
+    ['lakeshore-3802', '800 N Lake Shore Drive, 3802', 'Chicago', 'Illinois', '60611', 'US', 'sale', 'Condominium', 1250000, 2, 2, 1650, null, 2008, 'ilya', 41.897, -87.617, 'Elevator|Pool', '', 'Lake view', 4],
+    ['wilshire-ph', '10500 Wilshire, Penthouse', 'Los Angeles', 'California', '90024', 'US', 'sale', 'Condominium', 8900000, 3, 4, 4100, null, 2020, 'marcus', 34.06, -118.43, 'Elevator|Pool', '', 'Penthouse', 13],
+    ['marina-gate-5401', 'Marina Gate II, 5401', 'Dubai Marina', 'Dubai, UAE', '', 'AE', 'rent', 'Condominium', 14500, 3, 3, 2300, null, 2018, 'priya', 25.085, 55.145, 'Elevator|Pool|Waterfront', 'international', 'Sea view', 7],
+    ['brickell-4801', '1000 Brickell Plaza, 4801', 'Miami', 'Florida', '33131', 'US', 'sale', 'Condominium', 2350000, 3, 3, 2100, null, 2026, 'priya', 25.765, -80.192, 'Elevator|Pool|Waterfront', 'newdev', 'New development', 2],
+    ['dancing-bear-301', 'Dancing Bear Residences, 301', 'Aspen', 'Colorado', '81611', 'US', 'rent', 'Condominium', 32000, 3, 3.5, 2400, null, 2013, 'dov', 39.187, -106.819, 'Elevator|Pool', '', 'Ski season', 5],
+    ['mount-street-5', '12 Mount Street, Flat 5', 'London', 'United Kingdom', 'W1K 2RD', 'GB', 'sale', 'Condominium', 7600000, 3, 3, 2500, null, 1890, 'marcus', 51.51, -0.151, 'Elevator', 'international', 'Mayfair', 20],
+    ['the-reef-1802', 'The Reef, 18-02', 'Sentosa Cove', 'Singapore', '098', 'SG', 'sale', 'Condominium', 3900000, 3, 3, 2200, null, 2014, 'priya', 1.247, 103.837, 'Elevator|Pool|Waterfront', 'international', 'Marina', 24],
+    ['riverline-12b', 'Riverline Residences, 12B', 'Chicago', 'Illinois', '60607', 'US', 'sale', 'Condominium', 985000, 1, 1.5, 1100, null, 2027, 'ilya', 41.88, -87.639, 'Elevator|Pool', 'newdev', 'New development', 1],
+    ['madison-ph', '1001 W Madison, Penthouse', 'Chicago', 'Illinois', '60607', 'US', 'sold', 'Condominium', 3200000, 3, 3, 3000, null, 2016, 'ilya', 41.882, -87.653, 'Elevator', '', 'Sold', 38],
+    ['nordhavn-flat', 'Nordhavn Harbour Flat', 'Copenhagen', 'Denmark', '2150', 'DK', 'sale', 'Condominium', 2600000, 3, 2, 1900, null, 2026, 'ilya', 55.717, 12.597, 'Waterfront|Elevator', 'international|newdev', 'New development', 6],
+    ['cpw-duplex', 'Central Park West, Duplex', 'New York', 'New York', '10024', 'US', 'offmarket', 'Condominium', 24000000, 5, 6, 6500, null, 1931, 'camille', 40.783, -73.972, 'Elevator', '', 'Private', 4],
+    ['grove-street-14', '14 Grove Street', 'New York', 'New York', '10014', 'US', 'sale', 'Townhouse', 11250000, 5, 4.5, 4900, null, 1834, 'camille', 40.733, -74.004, 'Elevator', '', 'Garden', 9, 'Open Sun 12–2pm'],
+    ['louisburg-square-7', '7 Louisburg Square', 'Boston', 'Massachusetts', '02108', 'US', 'sale', 'Townhouse', 6800000, 5, 4, 5000, null, 1840, 'camille', 42.358, -71.069, '', '', 'Historic', 17],
+    ['tradd-street-48', '48 Tradd Street', 'Charleston', 'South Carolina', '29401', 'US', 'rent', 'Townhouse', 12500, 3, 2.5, 2400, null, 1770, 'priya', 32.776, -79.93, '', '', 'Furnished', 8],
+    ['fremont-2140', '2140 N Fremont Street', 'Chicago', 'Illinois', '60614', 'US', 'sale', 'Townhouse', 2475000, 4, 3.5, 3900, null, 2017, 'ilya', 41.921, -87.651, 'Elevator', '', 'Garage', 14],
+    ['lansdowne-mews', 'Lansdowne Mews, No. 4', 'London', 'United Kingdom', 'W11 3BH', 'GB', 'sale', 'Townhouse', 5400000, 4, 3, 2800, null, 1860, 'marcus', 51.511, -0.203, '', 'international', 'Mews', 26],
+    ['jones-street-row', 'Jones Street Row House', 'Savannah', 'Georgia', '31401', 'US', 'sold', 'Townhouse', 1850000, 3, 3, 2700, null, 1855, 'priya', 32.072, -81.095, '', '', 'Sold', 30],
+    ['montecito-row-3', 'Montecito Row, No. 3', 'Montecito', 'California', '93108', 'US', 'sale', 'Townhouse', 3950000, 3, 3.5, 2600, null, 2026, 'marcus', 34.421, -119.64, 'Pool', 'newdev', 'New development', 3],
+    ['waldo-point', 'Waldo Point Townhome', 'Sausalito', 'California', '94965', 'US', 'offmarket', 'Townhouse', 2900000, 3, 2, 2100, null, 2011, 'renata', 37.873, -122.502, 'Waterfront', '', 'Off-market', 4],
+    ['romero-ridge-lot', 'Romero Canyon Ridge Lot', 'Montecito', 'California', '93108', 'US', 'sale', 'Land', 4900000, 0, 0, 0, 12, null, 'marcus', 34.46, -119.6, '', '', 'Ocean view', 35],
+    ['castle-creek-parcel', 'Castle Creek Parcel', 'Aspen', 'Colorado', '81611', 'US', 'sale', 'Land', 7200000, 0, 0, 0, 35, null, 'dov', 39.15, -106.845, 'Waterfront', '', 'River', 28],
+    ['pognana-plot', 'Hillside Plot, Pognana', 'Pognana Lario', 'Lake Como, Italy', '22020', 'IT', 'sale', 'Land', 1450000, 0, 0, 0, 3.2, null, 'renata', 45.882, 9.15, 'Waterfront', 'international', 'Lake view', 40],
+    ['main-road-farm', 'Main Road Farm Parcel', 'Cutchogue', 'New York', '11935', 'US', 'sale', 'Land', 1950000, 0, 0, 0, 22, null, 'camille', 41.01, -72.485, 'Vineyard', '', 'Farm', 18],
+    ['skerry-plot-9', 'Skerry Point, Plot 9', 'Reine', 'Lofoten, Norway', '8390', 'NO', 'sale', 'Land', 690000, 0, 0, 0, 0.8, null, 'ilya', 67.931, -13.083, 'Waterfront', 'international|newdev', 'New development', 2],
+    ['sea-ranch-acreage', 'Sea Ranch Acreage', 'The Sea Ranch', 'California', '95497', 'US', 'sold', 'Land', 1300000, 0, 0, 0, 6, null, 'renata', 38.715, -123.455, 'Waterfront', '', 'Sold', 55],
+    ['frond-k-plot', 'Frond K Plot', 'Palm Jumeirah', 'Dubai, UAE', '', 'AE', 'offmarket', 'Land', 12000000, 0, 0, 0, 0.4, null, 'priya', 25.119, 55.129, 'Waterfront', 'international', 'Private', 6],
+  ];
+  ROWS.forEach(([id, address, city, region, zip, country, status, type, price, beds, baths, sqft, acres, built, advisor, lat, lng, am, tg, badge, listedDays, open], i) => {
+    am = am ? am.split('|') : []; const tags = tg ? tg.split('|') : [];
+    const r = { city, region, beds, sqft, acres, built, am };
+    const exteriorPool = type === 'House' && /Aspen|Snowmass|Wilson|Reine|Stockholm/.test(city) ? 'cabin' : null;
+    const tour = PLAN[type](i, am, beds).filter(Boolean).map(([pool, name], j) => {
+      const src = j === 0 && exteriorPool ? exteriorPool : pool;
+      return { img: pick(P[src], i * 3 + j), name, note: pick(NOTES[name] || [''], i + j) };
+    });
+    const rent = status === 'rent';
+    const history = status === 'sold' ? [[day(listedDays - 30), 'Sold', money(price)], [day(listedDays), 'Listed', money(Math.round(price * 1.06 / 1000) * 1000)]]
+      : status === 'offmarket' ? [[day(listedDays), 'Private listing', 'On request']]
+      : [[day(listedDays), rent ? 'Listed for rent' : 'Listed', money(price, rent)]];
+    listings.push(L({ id, address, city, region, zip, country, status, type, price, beds, baths, sqft, acres, built, advisor, lat, lng, badge, listedDays, open,
+      amenities: am, tags, hoa: type === 'Condominium' ? Math.round(sqft * 1.3) : 0, taxRate: country === 'US' ? 0.011 : 0.004,
+      soldOn: status === 'sold' ? day(listedDays - 30) : undefined,
+      images: tour.map(s => s.img), tour,
+      desc: DESC[type](r), rooms: tour.slice(1).map(s => [s.name, s.note]), hood: HOOD(r), history }));
+  });
+
+  /* ---------- a walk-through tour for every listing ---------- */
+  const LABEL = { [IMG.coastal]: 'Arrival', [IMG.loft]: 'Living & dining', [IMG.alder]: 'Arrival', [IMG.serena]: 'Arrival', [IMG.fig]: 'Arrival', [IMG.aspen]: 'Arrival', [IMG.greatroom]: 'Great room', [IMG.kitchen]: 'Kitchen', [IMG.dusk]: 'At dusk', [IMG.modern]: 'Arrival', [IMG.lounge]: 'Living room', [IMG.dAspen]: 'The setting', [IMG.dAzur]: 'The setting', [IMG.dPalm]: 'The setting', [IMG.dComo]: 'The setting', [IMG.dSentosa]: 'The setting', [IMG.reineAir]: 'From the air', [IMG.reineStreet]: 'The street', [IMG.cabin]: 'Arrival', [IMG.living]: 'Living room', [IMG.dining]: 'Dining & kitchen', [IMG.view]: 'The view' };
+  const SPOTS = [[58, 46], [42, 56], [64, 38], [36, 44], [54, 62], [47, 34], [62, 54], [40, 40]];
+  listings.forEach((l, i) => {
+    if (!l.tour) {
+      const seen = new Set();
+      l.tour = l.images.filter(id => !seen.has(id) && seen.add(id)).map((id, j) => ({ img: id, name: LABEL[id] || 'Interior', note: ((l.rooms || []).find(r => LABEL[id] && r[0].toLowerCase().includes(LABEL[id].split(' ')[0].toLowerCase())) || [])[1] || pick(NOTES[LABEL[id]] || ['Natural light, considered details'], i + j) }));
+      const extra = l.type === 'Land' ? [['land', 'The site'], ['land', 'Meadow'], ['land', 'At dusk']] : [['bed', 'Primary suite'], ['bath', 'Primary bath'], ['dining', 'Dining']];
+      for (let k = 0; l.tour.length < 5 && k < extra.length; k++) {
+        const [pool, name] = extra[k];
+        if (l.tour.some(s => s.name === name)) continue;
+        l.tour.push({ img: pick(P[pool], i + k), name, note: pick(NOTES[name], i + k) });
+      }
+      l.images = l.tour.map(s => s.img);
+    }
+    l.tour.forEach((s, j) => { const [x, y] = pick(SPOTS, i + j); s.x = x; s.y = y; });
+  });
+
   const destinations = [
     { name: 'Aspen', sub: 'Colorado', q: 'Aspen', img: IMG.dAspen },
     { name: 'Côte d’Azur', sub: 'France', q: 'Côte d’Azur', img: IMG.dAzur },

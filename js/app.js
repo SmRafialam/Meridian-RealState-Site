@@ -63,7 +63,7 @@
     const a = advisorOf(l);
     return `<article class="card" data-action="listing" data-id="${l.id}" tabindex="0" aria-label="${esc(l.address)}, ${esc(priceText(l))}">
       <div class="ph"><img src="${img(l.images[0], 900)}" alt="${esc(l.address)}" loading="lazy">
-        <span class="tagpill">${esc(l.badge)}</span>${heart(l)}</div>
+        <span class="tagpill">${esc(l.badge)}</span>${heart(l)}<button type="button" class="tourbtn" data-action="tour" data-id="${l.id}" aria-label="3D tour of ${esc(l.address)}"><i>▶</i> 3D tour</button></div>
       <div class="body">
         <div class="prow"><span class="price">${esc(priceText(l))}</span><span class="psf">${psf(l)}</span></div>
         <div><div class="addr">${esc(l.address)}</div><div class="city">${esc(l.city)}, ${esc(l.region)}</div></div>
@@ -135,7 +135,7 @@
     $('#liveLabel').textContent = S.bounds ? 'Map area' : STATUS[S.status];
     $('#results').innerHTML = res.length ? res.map(l => `
       <div class="res ${l.id === S.selected ? 'sel' : ''}" data-action="listing" data-id="${l.id}" data-scroll="1" role="button" tabindex="0">
-        <div class="ph"><img src="${img(l.images[0], 300)}" alt="" loading="lazy"></div>
+        <div class="ph"><img src="${img(l.images[0], 300)}" alt="" loading="lazy"><button type="button" class="tourbtn sm" data-action="tour" data-id="${l.id}" aria-label="3D tour of ${esc(l.address)}"><i>▶</i> 3D</button></div>
         <div>
           <div class="rtop"><span class="rp">${esc(priceText(l))}</span>${heart(l)}</div>
           <div class="rb">${esc(statusLine(l))}</div>
@@ -205,6 +205,24 @@
     map.on('moveend', () => { if (S.bounds) renderResults(false); });
     map.on('click', () => map.scrollWheelZoom.enable());
     map.on('mouseout', () => map.scrollWheelZoom.disable());
+    // The map can start hidden (phone list view) or change size with the window: re-measure, and re-frame
+    // the results if it was laid out at zero size or the user has not moved it yet.
+    let wasHidden = !$('#map').offsetWidth, touched = false;
+    map.on('dragstart zoomstart', e => { if (e.hard !== false && !fitting) touched = true; });
+    if ('ResizeObserver' in window) new ResizeObserver(() => {
+      const w = $('#map').offsetWidth; if (!w) { wasHidden = true; return; }
+      map.invalidateSize();
+      if ((wasHidden || !touched) && !S.bounds) fitTo(lastResults);
+      wasHidden = false;
+    }).observe($('#map'));
+  }
+  let fitting = false;
+  function fitTo(res) {
+    if (!map || !res.length || !$('#map').offsetWidth) return;
+    fitting = true;
+    if (res.length === 1) map.setView([res[0].lat, res[0].lng], 12, { animate: false });
+    else map.fitBounds(L.latLngBounds(res.map(l => [l.lat, l.lng])), { padding: [50, 50], maxZoom: 12, animate: false });
+    setTimeout(() => fitting = false, 50);
   }
   function renderMarkers(res, fit) {
     if (!map) return;
@@ -212,15 +230,12 @@
     res.forEach(l => {
       const icon = L.divIcon({ className: 'mp', html: `<div class="mpin ${l.status === 'sold' ? 'sold' : ''} ${l.id === S.selected ? 'sel' : ''}" data-id="${l.id}">${esc(pinText(l))}</div>`, iconSize: [0, 0] });
       const m = L.marker([l.lat, l.lng], { icon, title: l.address, riseOnHover: true, keyboard: true }).addTo(layer);
-      m.bindPopup(`<div class="pop"><img src="${img(l.images[0], 480)}" alt=""><div><b>${esc(priceText(l))}</b><span>${esc(l.address)} · ${esc(l.city)}<br>${specList(l).map(esc).join(' · ')}</span><button type="button" data-action="listing" data-id="${l.id}">View listing</button></div></div>`, { closeButton: true, offset: [0, -24] });
+      m.bindPopup(`<div class="pop"><img src="${img(l.images[0], 480)}" alt=""><div><b>${esc(priceText(l))}</b><span>${esc(l.address)} · ${esc(l.city)}<br>${specList(l).map(esc).join(' · ')}</span><div class="pop-acts"><button type="button" data-action="listing" data-id="${l.id}">View listing</button><button type="button" class="ghost" data-action="tour" data-id="${l.id}">▶ 3D tour</button></div></div></div>`, { closeButton: true, offset: [0, -24] });
       m.on('mouseover', () => hl(l.id)); m.on('mouseout', () => hl(null));
       m.on('popupopen', ev => { const b = ev.popup.getElement().querySelector('[data-action=listing]'); if (b) b.onclick = () => openListing(l.id); });
       markers[l.id] = m;
     });
-    if (fit && res.length) {
-      if (res.length === 1) map.setView([res[0].lat, res[0].lng], 12);
-      else map.fitBounds(L.latLngBounds(res.map(l => [l.lat, l.lng])), { padding: [50, 50], maxZoom: 12 });
-    }
+    if (fit) fitTo(res);
   }
   function hl(id) {
     $$('.mpin.hl').forEach(p => p.classList.remove('hl'));
@@ -250,6 +265,7 @@
     $('#detail').innerHTML = `
       <div class="gal">
         <button type="button" class="main" data-lb="0" aria-label="Open photo gallery"><img src="${img(ims[0], 1400)}" alt="${esc(l.address)}"><span class="cnt">1 / ${ims.length} ⤢</span></button>
+        <button type="button" class="gal-tour" data-action="tour" data-id="${l.id}"><i>▶</i> Take the 3D motion tour <small>${(l.tour || []).length} stops</small></button>
         <div class="side">
           <button type="button" data-lb="${1 % ims.length}" aria-label="Open photo 2"><img src="${img(ims[1 % ims.length], 900)}" alt="" loading="lazy"></button>
           <button type="button" data-lb="${2 % ims.length}" aria-label="Open photo 3"><img src="${img(ims[2 % ims.length], 900)}" alt="" loading="lazy"></button>
@@ -265,6 +281,7 @@
           <div class="tabpane" id="tabpane" role="tabpanel"></div>
           <div class="det-cta">
             <button type="button" class="btn btn-dark" data-action="form" data-form="${cta[0]}" data-id="${l.id}">${cta[1]}</button>
+            <button type="button" class="btn btn-line" data-action="tour" data-id="${l.id}">▶ 3D tour</button>
             ${l.status === 'sold' ? `<button type="button" class="btn btn-line" data-action="similar" data-id="${l.id}">See similar homes</button>` : `<button type="button" class="btn btn-line" data-action="brochure" data-id="${l.id}">Download the brochure</button>`}
           </div>
         </div>
