@@ -134,7 +134,10 @@
       <div class="auth-form"><div class="brand"><b>MERIDIAN</b><small>Dashboard</small></div>${inner}</div></div>`;
   }
   async function renderLogin() {
-    const { needsSetup } = await fetch('/api/admin/setup').then(r => r.json()).catch(() => ({}));
+    const probe = await fetch('/api/admin/setup').then(r => r.ok ? r.json() : null).catch(() => null);
+    if (!probe) return authShell(`<h1>The dashboard needs its server</h1><p>This copy of the site is static hosting (for example GitHub Pages), which can’t run the Meridian backend. The public website works here; the dashboard, accounts database and leads inbox run on the Node server.</p>
+      <p>Run <code>npm start</code> in the project folder and open <code>http://localhost:8000/admin/</code>, or open the dashboard on your Node host.</p><a href="../" class="btn wide">← Back to the website</a>`);
+    const { needsSetup } = probe;
     if (needsSetup) {
       authShell(`<h1>Create the owner account</h1><p>This is the first sign-in. The owner can add the rest of the team, with their own roles, from Team.</p>
         <form id="authF" class="grid"><div class="formerr" hidden></div>
@@ -772,7 +775,7 @@
 
   /* ---------- start ---------- */
   async function start() {
-    try { const r = await fetch('/api/admin/me', { credentials: 'same-origin' }); if (r.status === 401) return renderLogin(); me = await r.json(); if (!r.ok) throw new Error(me.error); }
+    try { const r = await fetch('/api/admin/me', { credentials: 'same-origin' }); if (r.status === 401 || r.status === 404 || !(r.headers.get('content-type') || '').includes('json')) return renderLogin(); me = await r.json(); if (!r.ok) throw new Error(me.error); }
     catch (e) { app.innerHTML = `<div class="boot">Could not reach the server: ${esc(e.message)}</div>`; return; }
     OPT = me.options;
     await Promise.all([load('advisors', '/content/advisors', true), load('leads', '/leads', true)]).catch(() => { });

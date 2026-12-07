@@ -500,7 +500,8 @@ function staticHandler(req, res, pathname) {
     return send(res, 200, html, { 'Content-Type': 'text/html; charset=utf-8' });
   }
   if (pathname === '/js/data.js') return send(res, 200, dataJs(), { 'Content-Type': 'text/javascript; charset=utf-8' });
-  if (pathname === '/admin' || pathname === '/admin/') return serveFile(req, res, path.join(ROOT, 'admin', 'index.html'), { 'X-Frame-Options': 'DENY' });
+  if (pathname === '/admin') { res.writeHead(301, { Location: '/admin/' }); return res.end(); }
+  if (pathname === '/admin/') return serveFile(req, res, path.join(ROOT, 'admin', 'index.html'), { 'X-Frame-Options': 'DENY' });
   if (pathname.startsWith('/uploads/')) return serveFile(req, res, path.join(UPLOADS, path.basename(pathname)), { 'Cache-Control': 'public, max-age=31536000, immutable' });
   if (BLOCKED.test(pathname)) return notFound(req, res);
   const file = path.normalize(path.join(ROOT, pathname));
